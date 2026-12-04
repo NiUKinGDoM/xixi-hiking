@@ -1,12 +1,23 @@
 # 🏔️ 徒步小记
 
+> ## ⚠️ 本仓库（网页版）已停止更新
+>
+> 开发已全面转向 **安卓原生版**，网页版只保留给老用户继续使用，不再新增功能。
+>
+> 👉 **原生版仓库（持续更新）**：<https://github.com/NiUKinGDoM/xixi-hiking-note>
+>
+> 👉 **官网（介绍 + 安卓下载）**：<https://xixi-hiking-site.pages.dev>
+>
+> iPhone / iPad / 电脑仍可用网页版 <https://xixi-hiking.pages.dev>（"添加到主屏幕"当 App 用）。
+> 换用原生版前，请在旧版「设置 → 数据管理 → 导出数据」备份，再在新版导入 —— 记录、照片、计划都能带走。
+
 一款由 **XiXi** 亲手制作的徒步日记软件：记录每一次徒步与登山的足迹、照片与感想，统计里程难度，规划下一次出发。
 
 **Made by XiXi 💛**
 
 > 💡 这个项目始于 **2025 年 12 月 5 日** 的灵光一闪。在那之前，它作为雏形已经迭代过 **203 版**；独立成现在的形态后，又改了 **316 版**（对应 vc316）。
 
-> 📌 当前版本：**v1.2.5.9**（2026-11-02）。更新细节见 [CHANGELOG.md](CHANGELOG.md)，发布记录以 GitHub Releases 为准。
+> 📌 网页版最终版本：**v1.2.5.10**（2026-12-04，启动提示"停止更新 + 备份教程"）。更新细节见 [CHANGELOG.md](CHANGELOG.md)，历史发布记录见下方 Releases。持续更新请移步 [原生版仓库](https://github.com/NiUKinGDoM/xixi-hiking-note)。
 
 ---
 
@@ -14,7 +25,7 @@
 
 > ### 🏠 官网：**https://xixi-hiking-site.pages.dev**
 >
-> 项目介绍、功能截图、下载入口都在这里 —— **手机上打开就能一键下载 APK**（不跳 GitHub 网页）。
+> 项目介绍、功能截图、下载入口都在这里 —— **安卓手机打开就能一键下载原生版 APK**（不跳 GitHub 网页）。官网现已主推原生版，网页版标注为已停止更新。
 
 **App 网页版**（iOS / 桌面浏览器直接可用，推荐"添加到主屏幕"当 App 用）：
 
@@ -22,7 +33,7 @@
 
 - Cloudflare Pages 全球 CDN，域名长期稳定
 - 数据存在你自己的浏览器本地，不上传任何第三方
-- Android 请下载 APK（见下方 Release，或直接走官网下载）
+- Android 请下载**原生版** APK（走官网下载，或见 [原生版仓库](https://github.com/NiUKinGDoM/xixi-hiking-note)）；网页版已停止更新
 
 ## ✨ 功能一览
 
@@ -56,15 +67,21 @@
 - 联网只有三件事：① 你主动配置的 **坚果云 WebDAV** —— 数据同步到**你自己的**账号（服务器在中国境内）；② 启动时向 **GitHub** 查询新版本号 —— 仅传 IP 与浏览器标识，**不含记录与照片**；**GitHub 服务器在中国境外**，该请求可能构成个人信息的跨境传输，不想发生可离线使用（离线不影响记录与查看）；③ **崩溃报告** —— 仅在已配置网盘的前提下，异常时上传不含记录与照片的诊断信息（版本号、错误内容、时间），用于定位问题
 - 完整说明见 App 内「设置 → 关于应用 → 隐私政策」；同一份文本也在官网 <https://xixi-hiking-site.pages.dev/privacy.html>
 
-## 📱 下载 Android 版
+## 📱 下载 Android 版（原生版）
 
-**推荐**：直接打开官网 <https://xixi-hiking-site.pages.dev> —— 安卓点「下载」**立即开始下载 APK**，不用跳 GitHub。
+**推荐**：打开官网 <https://xixi-hiking-site.pages.dev> —— 安卓点「下载」**立即开始下载原生版 APK**，不用跳 GitHub。
 
-或从 GitHub Releases 获取：https://github.com/NiUKinGDoM/xixi-hiking/releases
+原生版仓库（持续更新）：<https://github.com/NiUKinGDoM/xixi-hiking-note>
+原生版 Releases：<https://github.com/NiUKinGDoM/xixi-hiking-note/releases>
 
-（App 内置"检查更新"，装好后可直接在应用内升级，支持直装免重下）
+> 🛡️ **正版提示**：请从官网或原生版仓库下载安装，勿安装来路不明的安装包。覆盖安装不会丢数据；从网页版转原生版请先导出备份再导入。
 
-> 🛡️ **正版提示**：请从官网或上方 Release 下载并覆盖安装，勿安装来路不明的安装包（App 内置签名校验，非官方包会被拦截）。所有正式版使用同一签名，覆盖安装不会丢数据。
+<details>
+<summary>旧网页版 Releases（已停止更新，仅供历史查阅 / 老用户回退）</summary>
+
+网页版历史发布记录：https://github.com/NiUKinGDoM/xixi-hiking/releases
+
+</details>
 
 ## 📱 iPhone 怎么用
 
@@ -85,8 +102,10 @@ iPhone 不用装 App —— 用 **Safari** 打开网页版，可以"添加到主
 | **读不到照片拍摄时间** | iOS Safari 的 File API 不给 EXIF 时间，所以安卓版那个"选照片自动填日期"在 iPhone 上做不到，日期要手填 |
 | **清缓存会丢数据** | 数据存在 Safari 本地存储里。**第一次用就去「设置 → WebDAV 云同步」配好坚果云**，否则误清缓存 = 删库 |
 
-想要安卓版那种完整能力（到点提醒 / 后台 / 读 EXIF），装上面的 APK。
+想要到点提醒 / 后台 / 读 EXIF 这些完整能力，用安卓原生版（见上方下载，持续更新）。网页版已停止更新，仅保留继续使用。
 
 ---
+
+> 📌 本仓库为**网页版（已停止更新）**。持续更新的**安卓原生版**在 <https://github.com/NiUKinGDoM/xixi-hiking-note>。
 
 **Made by XiXi 💛**
