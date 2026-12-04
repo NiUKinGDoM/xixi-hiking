@@ -24,6 +24,7 @@ if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0 && !
 // ★2026-08-27 关于页：查看更新日志（★2026-08-31 纯本地内置，无需联网；不再联网拉取）
 // 发布新版本时记得把 Release body 摘要追加到最前面（保持最新在前）
 var BUILTIN_CHANGELOG = {
+    'v1.2.5.10': '## v1.2.5.10 更新内容\n\n【提示】\n- 启动时会提示「本应用已停止更新，请到官网下载新版」，并附一份数据导出导入备份教程 —— 换新版前请先把记录、照片、计划备份好，避免丢失。\n\nMade by XiXi 💛',
     'v1.2.5.9': '## v1.2.5.9 更新内容\n\n【修复】\n- 修复 App 图标显示为默认安卓机器人 —— 清除了残留的 Capacitor 默认图标文件，恢复自定义图标。\n\nMade by XiXi 💛',
     'v1.2.5.8': '## v1.2.5.8 更新内容\n\n【修复】\n- 修复安装后误弹「资源校验不一致」提示 —— 重新走完整发布流程，资源哈希清单已重算，正常安装不会再误报。\n\nMade by XiXi 💛',
     'v1.2.5.7': '【调整】\n- 概览引导卡更精简 —— 原来多行说明书式的引导（标题可自定义、在哪添加等细节）收成三句要点：下方热力图点开能翻记录、添加入口一句话交代，不再把说明书塞进首屏。\n\nMade by XiXi 💛',
@@ -699,7 +700,7 @@ function applySchemaMigrations(list, migrations) {
     return out;
 }
 // ★当前应用版本（2026-08-11：应用内检查更新用；bump 版本时必须同步）
-var APP_VERSION = '1.2.5.9';
+var APP_VERSION = '1.2.5.10';
 // ★2026-08-25 分享卡背景外置 share-bg.jpg（原 base64 内置 276KB → 移除，HTML 瘦身）
 // ★2026-08-21 去灵光化：本地存储封装（替代原灵光平台 window.lingguang.storage，功能等价）
 var AppStore = {
