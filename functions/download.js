@@ -49,7 +49,11 @@
  *   / fallback-error（网络异常）
  */
 
-const REPO = 'NiUKinGDoM/xixi-hiking';
+// ★★2026-12-04 改指向原生版仓库：web 版（xixi-hiking）已停止更新，
+//   官网下载入口现在给的是 Android 原生版 APK。
+//   原生版独立仓库 xixi-hiking-note：发版走 release.py，资产名 tuxiaoji-vX.apk，
+//   版本号 v1.1.2.x（四段）；旧仓库 latest 停在 v1.2.x（web 版），两者不要混。
+const REPO = 'NiUKinGDoM/xixi-hiking-note';
 const WEBAPP = 'https://xixi-hiking.pages.dev';
 const FALLBACK = `https://github.com/${REPO}/releases/latest`;
 const CACHE_S = 600;
