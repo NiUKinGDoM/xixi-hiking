@@ -216,9 +216,9 @@ async function init() {
         }
         applyFpsPreference();
 
-        // ★2026-10-23 B2/B3：公告与诊断卡 —— 先用本地缓存的配置渲染一次（离线表现一致），
-        //   拉到新配置后 renderRemoteNotice / renderDebugCard 内部有幂等判断，不会重复插入
-        try { RemoteConfig.loadCache(); applyRemoteTexts(); renderRemoteNotice(); renderDebugCard(); } catch (e) { /* 忽略 */ }
+        // ★2026-10-23 B2/B3 + 2026-12-04 B2b：公告/诊断卡/停更弹窗 —— 先用本地缓存渲染一次（离线表现一致），
+        //   拉到新配置后各 render 内部有幂等判断，不会重复插入
+        try { RemoteConfig.loadCache(); applyRemoteTexts(); renderRemoteNotice(); renderDebugCard(); renderStopNotice(); } catch (e) { /* 忽略 */ }
 
         // 远程配置：后台拉取（不阻塞启动；3s 超时 / 离线跳过 / 失败静默）
         if (typeof RemoteConfig !== 'undefined' && RemoteConfig.init) {
@@ -230,8 +230,8 @@ async function init() {
                         var want = RemoteConfig.get('fpsDefault', showFps);
                         if (want !== showFps) { showFps = want; try { applyFpsPreference(); } catch (e) { /* 忽略 */ } }
                     }
-                    // ③ 公告 / 诊断卡：远程可能刚改了内容或开关
-                    try { applyRemoteTexts(); renderRemoteNotice(); renderDebugCard(); } catch (eN) { /* 忽略 */ }
+                    // ③ 公告 / 诊断卡 / 停更弹窗：远程可能刚改了内容或开关
+                    try { applyRemoteTexts(); renderRemoteNotice(); renderDebugCard(); renderStopNotice(); } catch (eN) { /* 忽略 */ }
                 }).catch(function () { /* 静默 */ });
             } catch (e) { /* 环境不支持时不中断启动 */ }
         }

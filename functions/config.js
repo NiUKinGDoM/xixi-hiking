@@ -42,6 +42,21 @@ const CONFIG = {
             urlText: '查看详情'
         },
 
+        /* ===== B2b 停止更新强制提示弹窗（★2026-12-04）=====
+           enabled=true ⇒ 每次启动弹一次「本应用已停止更新，到官网下新版」玻璃弹窗。
+           关闭只影响本次会话（不写 localStorage）⇒ 下次启动只要开关还开着就再弹。
+           ★这是全量运营动作：想把 Web 版导流到官网/新版时才打开，平时保持 false 不打扰。
+           ★文案/链接全部远程可改；text 走 textContent 不解析 HTML，url 只收 http(s)。 */
+        stopNotice: {
+            enabled: false,
+            title: '版本提示',
+            // \n 在弹窗里按 white-space:pre-line 换行；核心是「先备份数据」
+            text: '本应用已停止更新，请到官网下载新版。\n换新版前请先备份好数据，避免记录丢失。',
+            url: 'https://xixi-hiking-site.pages.dev',
+            urlText: '去官网',
+            tutorial: true            // 是否显示「查看备份教程」按钮（内置教程，跟界面走）
+        },
+
         /* ===== B3 诊断卡 =====
            true ⇒ 设置页顶部出现只读诊断卡（版本/记录数/存储/错误条数），
            排障时远程打开、让用户截图，比问「你手机上啥情况」靠谱得多 */

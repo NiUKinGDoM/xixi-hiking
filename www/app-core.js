@@ -902,6 +902,162 @@ function renderRemoteNotice() {
     AppState.noticeId = id;
 }
 
+// ===== B2b 停止更新强制提示弹窗（★2026-12-04）=====
+// config.data.stopNotice = { enabled, title, text, url, urlText, tutorial }
+//   ★与 B2 公告的区别：B2 是概览页一张卡、用户关一次永久不再弹；
+//     本弹窗是「全量导流」——只要远程开关开着，每次启动弹一次，关闭只影响本次会话。
+//   ★关闭状态只存内存（不写 localStorage）：本会话内渲染函数幂等、不再重复弹；
+//     页面刷新/下次启动会话变量重置 ⇒ 只要开关还开就再弹，符合「可关闭下次还弹」。
+//   ★text/title 走 textContent（不解析 HTML）⇒ 远程内容无法注入标签，天然免疫 XSS；
+//     url 只接受 http(s) 且同窗口跳转（App 内 WebView 对 target=_blank 支持不稳定）。
+//   ★内置「数据导出导入教程」在同一弹窗内切视图，不新开弹窗（避开全局弹窗互斥压栈）。
+var _stopNoticeDismissed = false;   // 会话级：本次启动用户是否已关闭
+function renderStopNotice() {
+    if (_stopNoticeDismissed) return;
+    var n = RemoteConfig.get('stopNotice', null);
+    if (!n || typeof n !== 'object') return;
+    // ★enabled 是 stopNotice 对象内的字段（不是顶层 key），直接读；兼容 bool/字符串写法
+    var on = n.enabled;
+    if (on !== true && on !== 1 && on !== 'true' && on !== 'on') return;
+    if (document.getElementById('stopNoticeModal')) return;   // 幂等：已在屏幕上
+    var title = (typeof n.title === 'string' && n.title.trim()) ? n.title.trim().slice(0, 60) : '版本提示';
+    var text = (typeof n.text === 'string' && n.text.trim()) ? n.text.trim().slice(0, 300) : '本应用已停止更新，请到官网下载新版';
+    var url = (typeof n.url === 'string' && /^https?:\/\//i.test(n.url)) ? n.url : '';
+    var urlText = (typeof n.urlText === 'string' && n.urlText.trim()) ? n.urlText.trim().slice(0, 30) : '去官网';
+    var showTutorial = n.tutorial !== false;   // 默认显示教程按钮，远程设 false 可关
+
+    var modal = document.createElement('div');
+    modal.id = 'stopNoticeModal';
+    modal.className = 'confirm-modal modal-backdrop-animate';
+    var content = document.createElement('div');
+    content.className = 'confirm-modal-content modal-fade-scale mdl-sm';
+
+    function dismiss() {
+        _stopNoticeDismissed = true;
+        if (modal.parentNode) modal.parentNode.removeChild(modal);
+    }
+
+    // ---- 视图①：停更提示 ----
+    function renderMain() {
+        content.textContent = '';
+        var titleEl = document.createElement('div');
+        titleEl.className = 'confirm-modal-title';
+        var ic = document.createElement('span');
+        ic.className = 'material-icons';
+        ic.style.cssText = 'color:#667eea;';
+        ic.textContent = 'info';   // 图标字体子集化（26 字形），只用已收录字形
+        titleEl.appendChild(ic);
+        titleEl.appendChild(document.createTextNode(title));
+
+        var msg = document.createElement('div');
+        msg.className = 'confirm-modal-message';
+        msg.style.cssText = 'text-align:center;line-height:1.8;white-space:pre-line;';
+        msg.textContent = text;
+
+        var btns = document.createElement('div');
+        btns.className = 'confirm-modal-buttons';
+        // 主操作：备份教程（全宽醒目）——先让用户保住数据
+        if (showTutorial) {
+            var tutBtn = document.createElement('button');
+            tutBtn.type = 'button';
+            tutBtn.className = 'check-go-btn ripple-effect';
+            tutBtn.id = 'stopNoticeTutorial';
+            tutBtn.style.cssText = 'width:100%;';
+            tutBtn.textContent = '查看备份教程';
+            tutBtn.addEventListener('click', renderTutorial);   // ★直接绑对象：视图切换时 content 会被清空，不能靠 getElementById
+            btns.appendChild(tutBtn);
+        }
+        var row = document.createElement('div');
+        row.style.cssText = 'display:flex;gap:10px;margin-top:10px;';
+        var closeBtn = document.createElement('button');
+        closeBtn.type = 'button';
+        closeBtn.className = 'confirm-btn-cancel ripple-effect';
+        closeBtn.id = 'stopNoticeClose';
+        closeBtn.style.cssText = 'flex:1;';
+        closeBtn.textContent = '关闭';
+        closeBtn.addEventListener('click', dismiss);
+        row.appendChild(closeBtn);
+        if (url) {
+            var goBtn = document.createElement('button');
+            goBtn.type = 'button';
+            goBtn.className = 'glass-btn ripple-effect';
+            goBtn.id = 'stopNoticeGo';
+            goBtn.style.cssText = 'flex:1;';
+            goBtn.textContent = urlText;
+            goBtn.addEventListener('click', function () {
+                dismiss();
+                try { window.location.href = url; } catch (e) { /* 忽略 */ }
+            });
+            row.appendChild(goBtn);
+        }
+        btns.appendChild(row);
+        content.appendChild(titleEl);
+        content.appendChild(msg);
+        content.appendChild(btns);
+    }
+
+    // ---- 视图②：数据导出导入教程（内置，跟真实界面走）----
+    // 真实路径：设置页 → 数据管理 → 「导出数据」/「导入数据」；
+    //   导出弹窗选「导出完整备份（含照片）」；导入弹窗点「选择备份文件」。
+    function renderTutorial() {
+        content.textContent = '';
+        var titleEl = document.createElement('div');
+        titleEl.className = 'confirm-modal-title';
+        var ic = document.createElement('span');
+        ic.className = 'material-icons';
+        ic.style.cssText = 'color:#667eea;';
+        ic.textContent = 'info';
+        titleEl.appendChild(ic);
+        titleEl.appendChild(document.createTextNode('备份教程'));
+
+        var body = document.createElement('div');
+        body.className = 'confirm-modal-message';
+        body.style.cssText = 'text-align:left;line-height:1.75;font-size:13px;';
+        var steps = [
+            { t: '① 找到入口', d: '打开「设置」页 → 数据管理 → 点「导出数据」。' },
+            { t: '② 导出备份', d: '选「导出完整备份（含照片）」，把备份文件存好（存到「文件」App 或下载目录）。iOS 在分享面板里选「存储到文件」。' },
+            { t: '③ 装好新版', d: '到官网下载并安装新版徒步小记。' },
+            { t: '④ 导入恢复', d: '新版里进「设置」→ 数据管理 → 点「导入数据」→「选择备份文件」，选中刚才的备份，记录、照片、计划就都回来了。' }
+        ];
+        steps.forEach(function (s) {
+            var row = document.createElement('div');
+            row.style.cssText = 'margin-bottom:10px;';
+            var h = document.createElement('div');
+            h.style.cssText = 'font-weight:600;color:#4338ca;margin-bottom:2px;';
+            h.textContent = s.t;
+            var p = document.createElement('div');
+            p.style.cssText = 'color:#475569;word-break:break-word;';
+            p.textContent = s.d;
+            row.appendChild(h); row.appendChild(p);
+            body.appendChild(row);
+        });
+        var tip = document.createElement('div');
+        tip.style.cssText = 'font-size:12px;color:#64748b;line-height:1.6;';
+        tip.textContent = '提示：换机前务必先导出并确认备份文件已保存，再卸载旧版。';
+        body.appendChild(tip);
+
+        var btns = document.createElement('div');
+        btns.className = 'confirm-modal-buttons';
+        var backBtn = document.createElement('button');
+        backBtn.type = 'button';
+        backBtn.className = 'confirm-btn-cancel ripple-effect';
+        backBtn.id = 'stopNoticeBack';
+        backBtn.style.cssText = 'width:100%;';
+        backBtn.textContent = '返回';
+        backBtn.addEventListener('click', renderMain);   // ★同上：直接绑对象，不依赖 DOM 查询
+        btns.appendChild(backBtn);
+
+        content.appendChild(titleEl);
+        content.appendChild(body);
+        content.appendChild(btns);
+    }
+
+    renderMain();
+    modal.appendChild(content);
+    document.body.appendChild(modal);
+    modal.addEventListener('click', function (e) { if (e.target === modal) dismiss(); });
+}
+
 // ===== B3 诊断信息（★2026-10-23）=====
 // config.data.debugInfo = true ⇒ 设置页顶部插一张只读诊断卡。
 // 用途：出问题时远程打开，用户截图就能给出完整现场，不必专门装 Debug 包。
