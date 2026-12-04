@@ -912,8 +912,17 @@ function renderRemoteNotice() {
 //     url 只接受 http(s) 且同窗口跳转（App 内 WebView 对 target=_blank 支持不稳定）。
 //   ★内置「数据导出导入教程」在同一弹窗内切视图，不新开弹窗（避开全局弹窗互斥压栈）。
 var _stopNoticeDismissed = false;   // 会话级：本次启动用户是否已关闭
+// ★2026-12-04 iOS 客户端判断（覆盖 iPadOS 主屏 UA=Macintosh 的坑）：
+//   iOS 网页版用 PWA、装不了原生新版，弹「去官网下新版」无意义 ⇒ 停更弹窗对 iOS 客户端整体跳过。
+function isIOSClientForStopNotice() {
+    try {
+        var ua = navigator.userAgent || '';
+        return /iPad|iPhone|iPod/.test(ua) || (ua.indexOf('Macintosh') >= 0 && 'ontouchend' in document);
+    } catch (e) { return false; }
+}
 function renderStopNotice() {
     if (_stopNoticeDismissed) return;
+    if (isIOSClientForStopNotice()) return;   // ★iOS 网页版不弹（用户 2026-12-04 指示）
     var n = RemoteConfig.get('stopNotice', null);
     if (!n || typeof n !== 'object') return;
     // ★enabled 是 stopNotice 对象内的字段（不是顶层 key），直接读；兼容 bool/字符串写法

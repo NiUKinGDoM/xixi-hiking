@@ -48,7 +48,7 @@ const CONFIG = {
            ★这是全量运营动作：想把 Web 版导流到官网/新版时才打开，平时保持 false 不打扰。
            ★文案/链接全部远程可改；text 走 textContent 不解析 HTML，url 只收 http(s)。 */
         stopNotice: {
-            enabled: false,
+            enabled: true,             // ★2026-12-04 用户拍板启用；iOS 网页版由客户端代码整体跳过（装不了原生新版）
             title: '版本提示',
             // \n 在弹窗里按 white-space:pre-line 换行；核心是「先备份数据」
             text: '本应用已停止更新，请到官网下载新版。\n换新版前请先备份好数据，避免记录丢失。',
